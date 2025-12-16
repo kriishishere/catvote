@@ -104,7 +104,13 @@ app.use((req, res, next) => {
 });
 
 // Serve static files after maintenance check
+// Serve static files after maintenance check
 app.use(express.static(path.join(__dirname, "public")));
+
+// Explicitly serve index.html for root route
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // Share session with Socket.IO
 io.use((socket, next) => {
