@@ -1,0 +1,9 @@
+{
+  "defaultVoteLimit": 1,
+  "adminPassword": "admin",
+  "uploadsEnabled": true,
+  "maintenanceMode": false,
+  "maintenanceMessage": "New update's. Be back soon! 🐱",
+  "announcements": [],
+  "announcementNextId": 2
+}

@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👤 My Profile | CatVote</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/animations.css">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --secondary: #f472b6;
+            --accent: #fbbf24;
+            --success: #22c55e;
+            --danger: #ef4444;
+            --bg-dark: #0a0a1a;
+            --bg-card: rgba(20, 20, 40, 0.8);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --gradient-1: linear-gradient(135deg, #8b5cf6 0%, #ec4899 100%);
+            --gradient-2: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+            --gradient-3: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            --gradient-4: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Cosmic Background */
+        .cosmic-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(59, 130, 246, 0.1) 0%, transparent 60%),
+                var(--bg-dark);
+        }
+
+        /* Floating Particles */
+        .particle {
+            position: fixed;
+            font-size: 1.5rem;
+            opacity: 0.1;
+            animation: floatParticle 20s linear infinite;
+            pointer-events: none;
+        }
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100vh) rotate(360deg); }
+        }
+
+        /* Header */
+        header {
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(10, 10, 26, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        .back-btn:hover {
+            background: rgba(139, 92, 246, 0.2);
+            border-color: var(--primary);
+            transform: translateX(-3px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Fredoka', cursive;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+        }
+        .logo-icon { -webkit-text-fill-color: initial; }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .theme-toggle, .logout-btn {
+            width: 44px; height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-glass);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        .theme-toggle:hover, .logout-btn:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+        .logout-btn { background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.3); }
+        .logout-btn:hover { background: var(--danger); }
+
+        /* Main Content */
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Profile Hero */
+        .profile-hero {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 100px;
+            background: var(--gradient-1);
+            opacity: 0.3;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 90px; height: 90px;
+            margin: 0 auto 0.75rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        .avatar {
+            width: 100%; height: 100%;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            border: 3px solid var(--bg-dark);
+            box-shadow: 0 8px 30px rgba(139, 92, 246, 0.3);
+        }
+        .level-badge {
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 32px; height: 32px;
+            background: var(--gradient-2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border: 2px solid var(--bg-dark);
+        }
+
+        .username {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+        .user-title {
+            color: var(--primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        .member-since {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .xp-bar {
+            margin-top: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+            position: relative;
+        }
+        .xp-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 10px;
+            transition: width 1s ease;
+            position: relative;
+        }
+        .xp-fill::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+        .xp-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Quick Stats - Compact */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+        .quick-stat {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .quick-stat:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+        }
+        .stat-icon-wrapper {
+            width: 44px; height: 44px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .stat-icon-wrapper.purple { background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(139, 92, 246, 0.1)); }
+        .stat-icon-wrapper.pink { background: linear-gradient(135deg, rgba(236, 72, 153, 0.3), rgba(236, 72, 153, 0.1)); }
+        .stat-icon-wrapper.green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(34, 197, 94, 0.1)); }
+        .stat-icon-wrapper.orange { background: linear-gradient(135deg, rgba(249, 115, 22, 0.3), rgba(249, 115, 22, 0.1)); }
+        .stat-info h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .stat-info p {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Game Scores Section */
+        .section {
+            margin-top: 2rem;
+            animation: fadeInUp 0.6s ease-out 0.2s both;
+        }
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-line {
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary), transparent);
+            border-radius: 2px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .game-score-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        .game-score-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--card-gradient, var(--gradient-1));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s ease;
+        }
+        .game-score-card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(139, 92, 246, 0.5);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        .game-score-card:hover::before { transform: scaleX(1); }
+
+        .game-score-card[data-game="snake"] { --card-gradient: linear-gradient(135deg, #22c55e, #10b981); }
+        .game-score-card[data-game="memory"] { --card-gradient: linear-gradient(135deg, #f59e0b, #ef4444); }
+        .game-score-card[data-game="whack"] { --card-gradient: linear-gradient(135deg, #ef4444, #dc2626); }
+        .game-score-card[data-game="quiz"] { --card-gradient: linear-gradient(135deg, #06b6d4, #3b82f6); }
+        .game-score-card[data-game="tictactoe"] { --card-gradient: linear-gradient(135deg, #8b5cf6, #ec4899); }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .game-icon {
+            width: 50px; height: 50px;
+            background: var(--card-gradient, var(--gradient-1));
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        .game-rank {
+            padding: 0.35rem 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .game-rank.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; }
+        .game-rank.silver { background: linear-gradient(135deg, #94a3b8, #64748b); }
+        .game-rank.bronze { background: linear-gradient(135deg, #ea580c, #c2410c); }
+
+        .game-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .game-score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--card-gradient, var(--gradient-1));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .game-score-label {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .play-game-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--card-gradient, var(--gradient-1));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .play-game-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Achievements Section */
+        .achievements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .achievement {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.25rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .achievement.locked {
+            opacity: 0.5;
+            filter: grayscale(1);
+        }
+        .achievement:not(.locked):hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 30px rgba(251, 191, 36, 0.2);
+        }
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .achievement-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 0.25rem;
+        }
+        .achievement-desc {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            gap: 1rem;
+        }
+        .loading-spinner {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(139, 92, 246, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Login Required */
+        .login-required {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+            text-align: center;
+            gap: 1.5rem;
+        }
+        .login-icon {
+            font-size: 5rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        .login-btn {
+            padding: 1rem 2rem;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-glass);
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+        .activity-item:hover {
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(5px);
+        }
+        .activity-icon {
+            width: 40px; height: 40px;
+            background: var(--gradient-1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        .activity-info { flex: 1; }
+        .activity-title { font-weight: 600; font-size: 0.95rem; }
+        .activity-time { color: var(--text-secondary); font-size: 0.8rem; }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .profile-hero {
+                grid-template-columns: 1fr;
+            }
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        @media (max-width: 600px) {
+            header { padding: 0.75rem 1rem; }
+            main { padding: 1rem; }
+            .quick-stats { grid-template-columns: 1fr; }
+            .games-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    
+    <!-- Floating Particles -->
+    <div class="particle" style="left: 10%; animation-delay: 0s;">⭐</div>
+    <div class="particle" style="left: 30%; animation-delay: 5s;">🏆</div>
+    <div class="particle" style="left: 50%; animation-delay: 10s;">🎮</div>
+    <div class="particle" style="left: 70%; animation-delay: 3s;">✨</div>
+    <div class="particle" style="left: 90%; animation-delay: 8s;">🐱</div>
+
+    <header>
+        <div class="nav-left">
+            <a href="/" class="back-btn">← Home</a>
+            <a href="/" class="logo">
+                <span class="logo-icon">🐱</span> CatVote
+            </a>
+        </div>
+        <div class="header-actions">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+            <button class="logout-btn" onclick="logout()" title="Logout">🚪</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Loading State -->
+        <div class="loading" id="loadingState">
+            <div class="loading-spinner"></div>
+            <p>Loading your profile...</p>
+        </div>
+
+        <!-- Login Required -->
+        <div class="login-required" id="loginRequired" style="display: none;">
+            <div class="login-icon">🔐</div>
+            <h2>Login Required</h2>
+            <p style="color: var(--text-secondary);">Please login to view your profile and game stats.</p>
+            <a href="/" class="login-btn">🐱 Go to Homepage to Login</a>
+        </div>
+
+        <!-- Profile Content -->
+        <div id="profileContent" style="display: none;">
+            <!-- Profile Hero -->
+            <section class="profile-hero">
+                <div class="profile-card">
+                    <div class="avatar-wrapper">
+                        <div class="avatar">🐱</div>
+                        <div class="level-badge" id="userLevel">1</div>
+                    </div>
+                    <h1 class="username" id="username">Username</h1>
+                    <p class="user-title" id="userTitle">Cat Enthusiast</p>
+                    <p class="member-since">
+                        <span>📅</span>
+                        <span id="memberSince">Member since ---</span>
+                    </p>
+                    <div class="xp-bar">
+                        <div class="xp-fill" id="xpFill" style="width: 0%"></div>
+                    </div>
+                    <p class="xp-text"><span id="currentXp">0</span> / <span id="nextLevelXp">100</span> XP</p>
+                </div>
+
+                <div class="quick-stats">
+                    <div class="quick-stat">
+                        <div class="stat-icon-wrapper purple">🗳️</div>
+                        <div class="stat-info">
+                            <h3 id="votesUsed">0</h3>
+                            <p>Votes Cast</p>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-icon-wrapper pink">📊</div>
+                        <div class="stat-info">
+                            <h3 id="voteLimit">0</h3>
+                            <p>Vote Limit</p>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-icon-wrapper green">🎮</div>
+                        <div class="stat-info">
+                            <h3 id="gamesPlayed">0</h3>
+                            <p>Games Played</p>
+                        </div>
+                    </div>
+                    <div class="quick-stat">
+                        <div class="stat-icon-wrapper orange">🏆</div>
+                        <div class="stat-info">
+                            <h3 id="totalScore">0</h3>
+                            <p>Total Score</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Game Scores -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🎮 Game High Scores</h2>
+                    <div class="section-line"></div>
+                </div>
+
+                <div class="games-grid">
+                    <div class="game-score-card" data-game="snake">
+                        <div class="game-header">
+                            <div class="game-icon">🐍</div>
+                            <span class="game-rank" id="snakeRank">#--</span>
+                        </div>
+                        <h3 class="game-name">Cat Snake</h3>
+                        <div class="game-score-value" id="snakeScore">0</div>
+                        <p class="game-score-label">High Score</p>
+                        <a href="/games/snake" class="play-game-btn">▶ Play Now</a>
+                    </div>
+
+                    <div class="game-score-card" data-game="memory">
+                        <div class="game-header">
+                            <div class="game-icon">🧠</div>
+                            <span class="game-rank" id="memoryRank">#--</span>
+                        </div>
+                        <h3 class="game-name">Memory Match</h3>
+                        <div class="game-score-value" id="memoryScore">--</div>
+                        <p class="game-score-label">Best Time (seconds)</p>
+                        <a href="/games/memory" class="play-game-btn">▶ Play Now</a>
+                    </div>
+
+                    <div class="game-score-card" data-game="whack">
+                        <div class="game-header">
+                            <div class="game-icon">🔨</div>
+                            <span class="game-rank" id="whackRank">#--</span>
+                        </div>
+                        <h3 class="game-name">Whack-a-Cat</h3>
+                        <div class="game-score-value" id="whackScore">0</div>
+                        <p class="game-score-label">High Score</p>
+                        <a href="/games/whack" class="play-game-btn">▶ Play Now</a>
+                    </div>
+
+                    <div class="game-score-card" data-game="quiz">
+                        <div class="game-header">
+                            <div class="game-icon">❓</div>
+                            <span class="game-rank" id="quizRank">#--</span>
+                        </div>
+                        <h3 class="game-name">Cat Quiz</h3>
+                        <div class="game-score-value" id="quizScore">0</div>
+                        <p class="game-score-label">/ 10 Best Score</p>
+                        <a href="/games/quiz" class="play-game-btn">▶ Play Now</a>
+                    </div>
+
+                    <div class="game-score-card" data-game="tictactoe">
+                        <div class="game-header">
+                            <div class="game-icon">⭕</div>
+                            <span class="game-rank" id="tttRank">#--</span>
+                        </div>
+                        <h3 class="game-name">Tic Tac Toe</h3>
+                        <div class="game-score-value" id="tttWins">0</div>
+                        <p class="game-score-label">Total Wins</p>
+                        <a href="/games/tictactoe" class="play-game-btn">▶ Play Now</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Achievements -->
+            <section class="section">
+                <div class="section-header">
+                    <h2 class="section-title">🏅 Achievements</h2>
+                    <div class="section-line"></div>
+                </div>
+
+                <div class="achievements-grid" id="achievementsGrid">
+                    <div class="achievement" data-id="first_vote">
+                        <div class="achievement-icon">🗳️</div>
+                        <p class="achievement-name">First Vote</p>
+                        <p class="achievement-desc">Cast your first vote</p>
+                    </div>
+                    <div class="achievement" data-id="snake_50">
+                        <div class="achievement-icon">🐍</div>
+                        <p class="achievement-name">Snake Master</p>
+                        <p class="achievement-desc">Score 50+ in Snake</p>
+                    </div>
+                    <div class="achievement" data-id="memory_fast">
+                        <div class="achievement-icon">⚡</div>
+                        <p class="achievement-name">Speed Demon</p>
+                        <p class="achievement-desc">Complete Memory under 30s</p>
+                    </div>
+                    <div class="achievement" data-id="quiz_perfect">
+                        <div class="achievement-icon">🧠</div>
+                        <p class="achievement-name">Cat Expert</p>
+                        <p class="achievement-desc">Score 10/10 in Quiz</p>
+                    </div>
+                    <div class="achievement" data-id="whack_100">
+                        <div class="achievement-icon">🔨</div>
+                        <p class="achievement-name">Cat Whacker</p>
+                        <p class="achievement-desc">Score 100+ in Whack</p>
+                    </div>
+                    <div class="achievement locked" data-id="legend">
+                        <div class="achievement-icon">👑</div>
+                        <p class="achievement-name">Legend</p>
+                        <p class="achievement-desc">Unlock all achievements</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        // Load user data
+        async function loadProfile() {
+            try {
+                const res = await fetch('/api/auth/me');
+                const data = await res.json();
+                
+                document.getElementById('loadingState').style.display = 'none';
+                
+                if (!data.user) {
+                    document.getElementById('loginRequired').style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('profileContent').style.display = 'block';
+                const user = data.user;
+
+                // Basic info
+                document.getElementById('username').textContent = user.username;
+                document.getElementById('votesUsed').textContent = user.votesUsed || 0;
+                document.getElementById('voteLimit').textContent = user.voteLimit || 1;
+
+                // Member since
+                if (user.createdAt) {
+                    const date = new Date(user.createdAt);
+                    document.getElementById('memberSince').textContent = 
+                        'Member since ' + date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                }
+
+                // Game scores
+                const snakeScore = user.snakeHighScore || 0;
+                const memoryScore = user.memoryBestTime || 0;
+                const whackScore = user.whackHighScore || 0;
+                const quizScore = user.quizHighScore || 0;
+                const tttWins = user.tictactoeWins || 0;
+
+                document.getElementById('snakeScore').textContent = snakeScore;
+                document.getElementById('memoryScore').textContent = memoryScore || '--';
+                document.getElementById('whackScore').textContent = whackScore;
+                document.getElementById('quizScore').textContent = quizScore;
+                document.getElementById('tttWins').textContent = tttWins;
+
+                // Calculate total score and games played
+                const totalScore = snakeScore + whackScore + (quizScore * 10) + tttWins * 5;
+                document.getElementById('totalScore').textContent = totalScore;
+                
+                let gamesPlayed = 0;
+                if (snakeScore > 0) gamesPlayed++;
+                if (memoryScore > 0) gamesPlayed++;
+                if (whackScore > 0) gamesPlayed++;
+                if (quizScore > 0) gamesPlayed++;
+                if (tttWins > 0) gamesPlayed++;
+                document.getElementById('gamesPlayed').textContent = gamesPlayed;
+
+                // Calculate level and XP
+                const xp = totalScore + (user.votesUsed || 0) * 10;
+                const level = Math.floor(xp / 100) + 1;
+                const currentLevelXp = xp % 100;
+                document.getElementById('userLevel').textContent = level;
+                document.getElementById('currentXp').textContent = currentLevelXp;
+                document.getElementById('xpFill').style.width = currentLevelXp + '%';
+
+                // User title based on level
+                const titles = ['Newcomer', 'Cat Fan', 'Cat Lover', 'Cat Enthusiast', 'Cat Expert', 'Cat Master', 'Cat Legend'];
+                document.getElementById('userTitle').textContent = titles[Math.min(level - 1, titles.length - 1)];
+
+                // Update achievements
+                updateAchievements(user);
+
+            } catch (e) {
+                console.error('Failed to load profile:', e);
+                document.getElementById('loadingState').style.display = 'none';
+                document.getElementById('loginRequired').style.display = 'flex';
+            }
+        }
+
+        function updateAchievements(user) {
+            const achievements = document.querySelectorAll('.achievement');
+            achievements.forEach(ach => {
+                const id = ach.dataset.id;
+                let unlocked = false;
+
+                switch(id) {
+                    case 'first_vote': unlocked = (user.votesUsed || 0) > 0; break;
+                    case 'snake_50': unlocked = (user.snakeHighScore || 0) >= 50; break;
+                    case 'memory_fast': unlocked = (user.memoryBestTime || 0) > 0 && user.memoryBestTime < 30; break;
+                    case 'quiz_perfect': unlocked = (user.quizHighScore || 0) >= 10; break;
+                    case 'whack_100': unlocked = (user.whackHighScore || 0) >= 100; break;
+                }
+
+                if (unlocked) {
+                    ach.classList.remove('locked');
+                } else {
+                    ach.classList.add('locked');
+                }
+            });
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch('/api/auth/logout', { method: 'POST' })
+                    .then(() => window.location.href = '/');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Initialize
+        loadProfile();
+    </script>
+</body>
+</html>

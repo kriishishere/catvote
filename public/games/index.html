@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Cat Games Arcade - CatVote</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/games-premium.css">
+  <style>
+    :root {
+      --bg-dark: #0a0a1a;
+      --bg-card: rgba(20, 20, 40, 0.8);
+      --primary: #a855f7;
+      --secondary: #6366f1;
+      --accent: #f472b6;
+      --success: #22c55e;
+      --warning: #fbbf24;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.7);
+      --gradient-1: linear-gradient(135deg, #a855f7 0%, #6366f1 50%, #f472b6 100%);
+      --gradient-2: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --gradient-3: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      --gradient-4: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      --gradient-5: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "Fredoka", cursive;
+      background: var(--bg-dark);
+      min-height: 100vh;
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    /* Animated Cosmic Background */
+    .cosmic-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      background: 
+        radial-gradient(ellipse at 20% 20%, rgba(168, 85, 247, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(99, 102, 241, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(244, 114, 182, 0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 90%, rgba(34, 197, 94, 0.1) 0%, transparent 40%);
+    }
+
+    /* Floating Stars */
+    .stars {
+      position: fixed;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 4px; height: 4px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 2s ease-in-out infinite;
+    }
+
+    /* Floating Particles */
+    .particle {
+      position: fixed;
+      font-size: 2rem;
+      opacity: 0.15;
+      animation: floatParticle 15s linear infinite;
+      pointer-events: none;
+      z-index: 0;
+    }
+    @keyframes floatParticle {
+      0% { transform: translateY(100vh) rotate(0deg) scale(1); opacity: 0; }
+      10% { opacity: 0.2; }
+      50% { transform: translateY(50vh) rotate(180deg) scale(1.2); }
+      90% { opacity: 0.2; }
+      100% { transform: translateY(-100vh) rotate(360deg) scale(1); opacity: 0; }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding: 1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeInDown 0.5s ease-out;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1.5rem;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.4), rgba(99, 102, 241, 0.4));
+      border-color: var(--primary);
+      transform: translateX(-5px);
+      box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+    }
+    .back-btn svg {
+      width: 20px; height: 20px;
+      transition: transform 0.3s ease;
+    }
+    .back-btn:hover svg { transform: translateX(-3px); }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .user-avatar {
+      width: 40px; height: 40px;
+      background: var(--gradient-1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      animation: float 3s ease-in-out infinite;
+    }
+    .user-name {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* Hero Section - Compact */
+    .hero {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      animation: fadeInUp 0.6s ease-out;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 0.35rem 1rem;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(244, 114, 182, 0.3));
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 700;
+      background: var(--gradient-1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+      line-height: 1.2;
+    }
+    .hero-title .emoji {
+      -webkit-text-fill-color: initial;
+      display: inline-block;
+    }
+
+    .hero-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0 1.5rem 0;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.6s ease-out 0.1s both;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50px;
+      font-size: 0.85rem;
+    }
+    .stat-icon {
+      font-size: 1rem;
+    }
+    .stat-value {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* Games Grid */
+    .games-section {
+      animation: fadeInUp 0.8s ease-out 0.3s both;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2rem;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), transparent);
+      margin-left: 1rem;
+      border-radius: 2px;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2rem;
+    }
+
+    /* Premium Game Card */
+    .game-card {
+      position: relative;
+      background: rgba(20, 20, 40, 0.6);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    /* Card Gradient Overlay */
+    .game-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--card-gradient, var(--gradient-1));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.5s ease;
+    }
+
+    /* Card Shine Effect */
+    .game-card::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: linear-gradient(
+        to bottom right,
+        transparent 40%,
+        rgba(255, 255, 255, 0.08) 50%,
+        transparent 60%
+      );
+      transform: rotate(45deg) translateY(-100%);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .game-card:hover {
+      transform: translateY(-12px) rotateX(5deg);
+      border-color: rgba(168, 85, 247, 0.5);
+      box-shadow: 
+        0 25px 50px rgba(0, 0, 0, 0.4),
+        0 0 80px rgba(168, 85, 247, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .game-card:hover::before { transform: scaleX(1); }
+    .game-card:hover::after { transform: rotate(45deg) translateY(100%); }
+
+    /* Premium card inner glow */
+    .game-card .card-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, var(--card-gradient), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      border-radius: var(--radius-lg);
+      pointer-events: none;
+    }
+    .game-card:hover .card-glow {
+      opacity: 0.15;
+    }
+
+    /* Animated gradient border */
+    .game-card .animated-border {
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-lg);
+      padding: 2px;
+      background: linear-gradient(135deg, #6366f1, #a855f7, #ec4899, #f472b6, #6366f1);
+      background-size: 400% 400%;
+      animation: gradient-border-flow 8s ease infinite;
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .game-card:hover .animated-border {
+      opacity: 1;
+    }
+    @keyframes gradient-border-flow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    /* Card Content */
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+    }
+
+    .game-icon-wrapper {
+      width: 80px; height: 80px;
+      background: var(--card-gradient, var(--gradient-1));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.4s ease;
+    }
+    .game-card:hover .game-icon-wrapper {
+      transform: scale(1.1) rotate(-5deg);
+      box-shadow: 0 15px 40px rgba(168, 85, 247, 0.4);
+    }
+
+    .card-badges {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      align-items: flex-end;
+    }
+    .badge {
+      padding: 0.35rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-new {
+      background: linear-gradient(135deg, #22c55e, #10b981);
+      color: white;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .badge-popular {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: white;
+    }
+    .badge-multiplayer {
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: white;
+    }
+
+    .game-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      transition: color 0.3s ease;
+    }
+    .game-card:hover .game-title { color: var(--primary); }
+
+    .game-description {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .game-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .game-tag {
+      padding: 0.4rem 0.9rem;
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 20px;
+      font-size: 0.8rem;
+      color: var(--primary);
+      transition: all 0.3s ease;
+    }
+    .game-card:hover .game-tag {
+      background: rgba(168, 85, 247, 0.3);
+      border-color: var(--primary);
+    }
+
+    .play-btn {
+      width: 50px; height: 50px;
+      background: var(--card-gradient, var(--gradient-1));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.5) rotate(-90deg);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 5px 20px rgba(168, 85, 247, 0.4);
+    }
+    .play-btn svg {
+      width: 20px; height: 20px;
+      fill: white;
+      margin-left: 3px;
+    }
+    .game-card:hover .play-btn {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+    .play-btn:hover {
+      transform: scale(1.15) !important;
+    }
+
+    /* Game Card Variants */
+    .game-card[data-game="snake"] { --card-gradient: linear-gradient(135deg, #22c55e, #10b981); }
+    .game-card[data-game="tictactoe"] { --card-gradient: linear-gradient(135deg, #3b82f6, #6366f1); }
+    .game-card[data-game="tictactoe-mp"] { --card-gradient: linear-gradient(135deg, #8b5cf6, #ec4899); }
+    .game-card[data-game="memory"] { --card-gradient: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .game-card[data-game="whack"] { --card-gradient: linear-gradient(135deg, #ef4444, #dc2626); }
+    .game-card[data-game="quiz"] { --card-gradient: linear-gradient(135deg, #06b6d4, #3b82f6); }
+
+    /* Enhanced play button */
+    .play-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .play-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.3), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .play-btn:hover::before {
+      opacity: 1;
+    }
+
+    /* Glassmorphism stats */
+    .stat-item {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+    }
+    .stat-item:hover {
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.2);
+    }
+
+    /* Leaderboard Preview */
+    .leaderboard-preview {
+      margin-top: 3rem;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeInUp 0.8s ease-out 0.5s both;
+    }
+    .lb-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .lb-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lb-cta {
+      padding: 0.5rem 1rem;
+      background: var(--gradient-1);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+    .lb-cta:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(168, 85, 247, 0.4); }
+
+    .lb-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .lb-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: var(--radius-md);
+      transition: all 0.3s ease;
+    }
+    .lb-item:hover {
+      background: rgba(168, 85, 247, 0.1);
+      transform: translateX(5px);
+    }
+    .lb-rank {
+      width: 35px; height: 35px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .lb-rank.gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #1a1a2e; }
+    .lb-rank.silver { background: linear-gradient(135deg, #94a3b8, #64748b); color: white; }
+    .lb-rank.bronze { background: linear-gradient(135deg, #ea580c, #c2410c); color: white; }
+    .lb-info { flex: 1; }
+    .lb-name { font-weight: 600; font-size: 0.95rem; }
+    .lb-game { font-size: 0.8rem; color: var(--text-secondary); }
+    .lb-score { font-weight: 700; color: var(--success); }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 2rem 0;
+      margin-top: 3rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      animation: fadeIn 0.8s ease-out 0.6s both;
+    }
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .container { padding: 0.75rem; }
+      .nav-bar { 
+        flex-direction: column; 
+        gap: 0.75rem; 
+        padding: 0.75rem;
+      }
+      .nav-left { gap: 0.5rem; }
+      .back-btn { padding: 0.5rem 0.75rem; font-size: 0.85rem; }
+      .logo { font-size: 1.1rem; }
+      .hero-title { font-size: 1.8rem; line-height: 1.2; }
+      .hero-subtitle { font-size: 0.9rem; padding: 0 0.5rem; }
+      .stats-bar { 
+        gap: 0.5rem; 
+        margin: 0 0.5rem;
+        padding: 0.75rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .stat-item { 
+        padding: 0.4rem 0.8rem; 
+        font-size: 0.8rem;
+        min-width: auto;
+      }
+      
+      /* Games Grid - Single Column on Mobile */
+      .games-grid { 
+        grid-template-columns: 1fr; 
+        gap: 1rem;
+        padding: 0 0.5rem;
+      }
+      .game-card { 
+        padding: 1.25rem;
+        min-height: auto;
+      }
+      .card-header {
+        flex-direction: row;
+        align-items: center;
+        gap: 1rem;
+      }
+      .game-icon-wrapper { 
+        width: 50px; 
+        height: 50px; 
+        font-size: 1.8rem;
+        flex-shrink: 0;
+      }
+      .card-badges {
+        position: static;
+        margin-left: auto;
+      }
+      .game-title {
+        font-size: 1.2rem;
+        margin-bottom: 0.5rem;
+      }
+      .game-description { 
+        font-size: 0.85rem;
+        margin-bottom: 0.75rem;
+        -webkit-line-clamp: 2;
+      }
+      .card-footer {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .game-tags { gap: 0.3rem; }
+      .game-tag { 
+        font-size: 0.7rem; 
+        padding: 0.2rem 0.5rem;
+      }
+      .play-btn {
+        width: 40px;
+        height: 40px;
+      }
+      
+      /* Leaderboard Mobile */
+      .leaderboard-preview {
+        margin: 0 0.5rem;
+        padding: 1rem;
+      }
+      .lb-header {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+      }
+      .lb-title { font-size: 1.1rem; }
+      .lb-list {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      .lb-item { padding: 0.75rem; }
+      
+      /* Hide particles on mobile */
+      .particle { display: none; }
+      
+      /* Footer */
+      .footer { 
+        padding: 1.5rem 1rem; 
+        font-size: 0.8rem;
+      }
+    }
+
+    /* Extra small screens */
+    @media (max-width: 380px) {
+      .hero-title { font-size: 1.5rem; }
+      .stats-bar { gap: 0.25rem; }
+      .stat-item { font-size: 0.75rem; padding: 0.3rem 0.6rem; }
+      .game-card { padding: 1rem; }
+      .game-icon-wrapper { width: 45px; height: 45px; font-size: 1.5rem; }
+    }
+
+    /* Animation utilities */
+    .stagger > *:nth-child(1) { animation-delay: 0ms; }
+    .stagger > *:nth-child(2) { animation-delay: 100ms; }
+    .stagger > *:nth-child(3) { animation-delay: 200ms; }
+    .stagger > *:nth-child(4) { animation-delay: 300ms; }
+    .stagger > *:nth-child(5) { animation-delay: 400ms; }
+    .stagger > *:nth-child(6) { animation-delay: 500ms; }
+  </style>
+</head>
+<body>
+  <div class="cosmic-bg"></div>
+  
+  <!-- Floating Stars -->
+  <div class="stars" id="stars"></div>
+  
+  <!-- Floating Particles -->
+  <div class="particle" style="left: 5%; animation-delay: 0s;"><img src="/images/logo.png" alt="cat" style="width: 1.5rem; height: 1.5rem;"></div>
+  <div class="particle" style="left: 15%; animation-delay: 3s;">🎮</div>
+  <div class="particle" style="left: 25%; animation-delay: 6s;">⭐</div>
+  <div class="particle" style="left: 45%; animation-delay: 2s;">🐾</div>
+  <div class="particle" style="left: 65%; animation-delay: 8s;">🎯</div>
+  <div class="particle" style="left: 80%; animation-delay: 4s;">🏆</div>
+  <div class="particle" style="left: 92%; animation-delay: 1s;">✨</div>
+
+  <div class="container">
+    <!-- Navigation -->
+    <nav class="nav-bar">
+      <a href="/" class="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Back to Home
+      </a>
+      <div class="nav-user" id="userNav">
+        <div class="user-avatar"><img src="/images/logo.png" alt="cat" style="width: 2rem; height: 2rem;"></div>
+        <span class="user-name" id="userName">Guest</span>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="hero-badge">🎮 ARCADE MODE ACTIVATED</div>
+      <h1 class="hero-title">
+        <span class="emoji"><img src="/images/logo.png" alt="cat" style="width: 2.5rem; height: 2.5rem; vertical-align: middle;"></span> Cat Games Arcade
+      </h1>
+      <p class="hero-subtitle">
+        Choose your purrfect game and compete for the highest score! 
+        Challenge yourself or play against friends.
+      </p>
+      
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span class="stat-icon">🎮</span>
+          <span><span class="stat-value">6</span> Games</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">👥</span>
+          <span><span class="stat-value" id="playerCount">--</span> Players</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-icon">🏆</span>
+          <span><span class="stat-value" id="gamesPlayed">--</span> Games Played</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Games Section -->
+    <section class="games-section">
+      <div class="section-header">
+        <h2 class="section-title">🎯 Choose Your Game</h2>
+        <div class="section-line"></div>
+      </div>
+
+      <div class="games-grid stagger">
+        <a href="/games/snake" class="game-card animate-fadeInUp shine-effect" data-game="snake">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">🐍</div>
+            <div class="card-badges">
+              <span class="badge badge-popular">🔥 Popular</span>
+            </div>
+          </div>
+          <h3 class="game-title">Cat Snake</h3>
+          <p class="game-description">
+            Guide your cat snake to collect treats and grow longer. 
+            Collect powerups, avoid obstacles, and beat your high score!
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Classic</span>
+              <span class="game-tag">Arcade</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/tictactoe" class="game-card animate-fadeInUp shine-effect" data-game="tictactoe">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">⭕</div>
+            <div class="card-badges"></div>
+          </div>
+          <h3 class="game-title">Tic Tac Toe</h3>
+          <p class="game-description">
+            Classic X's and O's with a cat twist! Play against an AI opponent 
+            with multiple difficulty levels.
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Strategy</span>
+              <span class="game-tag">VS AI</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/tictactoe-mp" class="game-card animate-fadeInUp shine-effect" data-game="tictactoe-mp">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">⚔️</div>
+            <div class="card-badges">
+              <span class="badge badge-new">✨ New!</span>
+              <span class="badge badge-multiplayer">👥 Online</span>
+            </div>
+          </div>
+          <h3 class="game-title">Multiplayer Battle</h3>
+          <p class="game-description">
+            Challenge real players online in real-time! Create rooms, 
+            chat with opponents, and climb the leaderboard.
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">PvP</span>
+              <span class="game-tag">Real-time</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/memory" class="game-card animate-fadeInUp shine-effect" data-game="memory">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">🧠</div>
+            <div class="card-badges"></div>
+          </div>
+          <h3 class="game-title">Memory Match</h3>
+          <p class="game-description">
+            Flip cards and match cat emojis before time runs out. 
+            Train your memory and get the fastest time!
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Puzzle</span>
+              <span class="game-tag">Brain</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/whack" class="game-card animate-fadeInUp shine-effect" data-game="whack">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">🔨</div>
+            <div class="card-badges">
+              <span class="badge badge-popular">⚡ Action</span>
+            </div>
+          </div>
+          <h3 class="game-title">Whack-a-Cat</h3>
+          <p class="game-description">
+            Quick reflexes needed! Bop the cats as they pop up. 
+            Watch out for EXTREME mode with faster cats!
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Reflex</span>
+              <span class="game-tag">Action</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/quiz" class="game-card animate-fadeInUp shine-effect" data-game="quiz">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">❓</div>
+            <div class="card-badges"></div>
+          </div>
+          <h3 class="game-title">Cat Quiz Master</h3>
+          <p class="game-description">
+            How much do you know about cats? Answer trivia questions, 
+            beat the timer, and prove you're a cat expert!
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Trivia</span>
+              <span class="game-tag">Knowledge</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+
+        <a href="/games/clicker" class="game-card animate-fadeInUp shine-effect" data-game="clicker">
+          <div class="card-glow"></div>
+          <div class="animated-border"></div>
+          <div class="card-header">
+            <div class="game-icon-wrapper">🐱</div>
+            <div class="card-badges">
+              <span class="badge badge-new">🆕 NEW</span>
+            </div>
+          </div>
+          <h3 class="game-title">Cat Clicker</h3>
+          <p class="game-description">
+            Click the cat to earn points! Buy upgrades, unlock achievements,
+            and become the ultimate cat clicking champion!
+          </p>
+          <div class="card-footer">
+            <div class="game-tags">
+              <span class="game-tag">Idle</span>
+              <span class="game-tag">Clicker</span>
+            </div>
+            <div class="play-btn">
+              <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Leaderboard Preview -->
+    <section class="leaderboard-preview">
+      <div class="lb-header">
+        <h3 class="lb-title">🏆 Top Players</h3>
+        <a href="/profile" class="lb-cta">View Full Leaderboard →</a>
+      </div>
+      <div class="lb-list" id="leaderboardList">
+        <div class="lb-item">
+          <div class="lb-rank gold">1</div>
+          <div class="lb-info">
+            <div class="lb-name">Loading...</div>
+            <div class="lb-game">Snake</div>
+          </div>
+          <div class="lb-score">---</div>
+        </div>
+        <div class="lb-item">
+          <div class="lb-rank silver">2</div>
+          <div class="lb-info">
+            <div class="lb-name">Loading...</div>
+            <div class="lb-game">Whack</div>
+          </div>
+          <div class="lb-score">---</div>
+        </div>
+        <div class="lb-item">
+          <div class="lb-rank bronze">3</div>
+          <div class="lb-info">
+            <div class="lb-name">Loading...</div>
+            <div class="lb-game">Quiz</div>
+          </div>
+          <div class="lb-score">---</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p><img src="/images/logo.png" alt="cat" style="width: 1.25rem; height: 1.25rem; vertical-align: middle;"> Made with ❤️ by <a href="https://github.com/kriish_is_here" target="_blank">kriish_is_here</a></p>
+    </footer>
+  </div>
+
+  <script>
+    // Generate random stars
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        star.style.width = Math.random() * 3 + 2 + 'px';
+        star.style.height = star.style.width;
+        starsContainer.appendChild(star);
+      }
+    }
+    createStars();
+
+    // Load user info
+    async function loadUserInfo() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.user) {
+          document.getElementById('userName').textContent = data.user.username;
+        }
+      } catch (e) {
+        console.log('Not logged in');
+      }
+    }
+    loadUserInfo();
+
+    // Simulate stats (in real app, fetch from API)
+    document.getElementById('playerCount').textContent = Math.floor(Math.random() * 50) + 10;
+    document.getElementById('gamesPlayed').textContent = Math.floor(Math.random() * 500) + 100;
+
+    // Card tilt effect on mouse move
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const rotateX = (y - centerY) / 20;
+        const rotateY = (centerX - x) / 20;
+        card.style.transform = `translateY(-12px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+      });
+      
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+
+    // Load top players leaderboard
+    async function loadTopPlayers() {
+      const leaderboardList = document.getElementById('leaderboardList');
+      const games = [
+        { api: '/api/scores/snake/leaderboard', name: 'Snake', color: 'gold' },
+        { api: '/api/scores/whack/leaderboard', name: 'Whack', color: 'silver' },
+        { api: '/api/scores/quiz/leaderboard', name: 'Quiz', color: 'bronze' }
+      ];
+      
+      const topPlayers = [];
+      
+      for (const game of games) {
+        try {
+          const res = await fetch(game.api);
+          const data = await res.json();
+          if (data.leaderboard && data.leaderboard.length > 0) {
+            topPlayers.push({
+              username: data.leaderboard[0].username,
+              score: data.leaderboard[0].score,
+              game: game.name
+            });
+          }
+        } catch (e) {
+          console.log(`Could not load ${game.name} leaderboard`);
+        }
+      }
+      
+      // Sort by score and take top 3
+      topPlayers.sort((a, b) => b.score - a.score);
+      
+      if (topPlayers.length === 0) {
+        leaderboardList.innerHTML = `
+          <div class="lb-item">
+            <div class="lb-rank gold">-</div>
+            <div class="lb-info">
+              <div class="lb-name">No scores yet!</div>
+              <div class="lb-game">Play a game to get on the leaderboard</div>
+            </div>
+            <div class="lb-score">---</div>
+          </div>
+        `;
+        return;
+      }
+      
+      const rankColors = ['gold', 'silver', 'bronze'];
+      leaderboardList.innerHTML = topPlayers.slice(0, 3).map((player, i) => `
+        <div class="lb-item">
+          <div class="lb-rank ${rankColors[i]}">${i + 1}</div>
+          <div class="lb-info">
+            <div class="lb-name">${player.username}</div>
+            <div class="lb-game">${player.game}</div>
+          </div>
+          <div class="lb-score">${player.score.toLocaleString()}</div>
+        </div>
+      `).join('');
+    }
+    loadTopPlayers();
+  </script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+{
+  "memes": [
+    {
+      "id": 1,
+      "title": "Grumpy Cat Classic",
+      "by": "nigger",
+      "link": "https://i.imgflip.com/9ehk.jpg",
+      "votes": 0
+    },
+    {
+      "id": 2,
+      "title": "Keyboard Cat",
+      "by": "Charlie Schmidt",
+      "link": "https://i.imgflip.com/2/1ihzfe.jpg",
+      "votes": 0
+    },
+    {
+      "id": 3,
+      "title": "Nyan Cat",
+      "by": "PRguitarman",
+      "link": "https://i.imgflip.com/2/4t0m5.jpg",
+      "votes": 0
+    },
+    {
+      "id": 4,
+      "title": "Ceiling Cat",
+      "by": "Anonymous",
+      "link": "https://i.imgflip.com/1ur9b0.jpg",
+      "votes": 0
+    },
+    {
+      "id": 7,
+      "title": "Surprised Cat",
+      "by": "MemeKing",
+      "link": "https://i.imgflip.com/1otk96.jpg",
+      "votes": 1
+    },
+    {
+      "id": 8,
+      "title": "Crying Cat",
+      "by": "SadCatFan",
+      "link": "https://i.imgflip.com/2p3dw0.jpg",
+      "votes": 0
+    },
+    {
+      "id": 9,
+      "title": "Smudge the Cat",
+      "by": "TableCat",
+      "link": "https://i.imgflip.com/3oevdk.jpg",
+      "votes": 0
+    },
+    {
+      "id": 11,
+      "title": "Laser Cat",
+      "by": "PewPew",
+      "link": "https://i.imgflip.com/28j0te.jpg",
+      "votes": 0
+    },
+    {
+      "id": 12,
+      "title": "Sleepy Cat",
+      "by": "NapTime",
+      "link": "https://i.imgflip.com/2fm6x.jpg",
+      "votes": 0
+    },
+    {
+      "id": 13,
+      "title": "Angry Cat",
+      "by": "FuriousFeline",
+      "link": "https://i.imgflip.com/3qqcim.png",
+      "votes": 0
+    },
+    {
+      "id": 14,
+      "title": "Cute Kitten",
+      "by": "KittenLover",
+      "link": "https://i.imgflip.com/3si4.jpg",
+      "votes": 0
+    },
+    {
+      "id": 17,
+      "title": "gang sign",
+      "by": "kriish",
+      "link": "https://media.tenor.com/1W-HKNvj8UoAAAAM/cat.gif",
+      "votes": 0
+    },
+    {
+      "id": 18,
+      "title": "hemesh",
+      "by": "kriish",
+      "link": "https://static.demilked.com/wp-content/uploads/2021/01/600aa4a0b8bea-25-600988b60f808__700.jpg",
+      "votes": 0
+    },
+    {
+      "id": 19,
+      "title": "kriish",
+      "by": "kriish",
+      "link": "https://images.unsplash.com/photo-1674981959759-b6d2f9657f64?fm=jpg&q=60&w=3000&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8M3x8Y2F0JTIwbWVtZXxlbnwwfHwwfHx8MA%3D%3D",
+      "votes": 0
+    },
+    {
+      "id": 20,
+      "title": "funny caf",
+      "by": "Hemesh",
+      "link": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRp8lMOE92n_uev3ytEoVbB9JT-ejulqmu4uA&s",
+      "votes": 0
+    },
+    {
+      "id": 21,
+      "title": "looking Ahh",
+      "by": "kriish",
+      "link": "https://preview.redd.it/post-the-best-cat-memes-you-got-in-the-comments-please-v0-kg82lbnu0ste1.png?auto=webp&s=e6f9eee86484f5de3f4e31f3c33b2d07fb982bd5",
+      "votes": 0
+    }
+  ],
+  "nextId": 22,
+  "pending": [],
+  "pendingNextId": 6
+}

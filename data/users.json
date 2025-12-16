@@ -1,0 +1,58 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "username": "kriish",
+      "password": "$2a$10$RkfyjRjBux8ocYqMQFdGKujqVMSTp0G1CnDgnChGMrhHB7TObQQmK",
+      "votesUsed": 0,
+      "voteLimit": 1,
+      "votedMemes": [],
+      "snakeHighScore": 100,
+      "tictactoeWins": 0,
+      "createdAt": "2025-12-14T14:31:54.697Z",
+      "admin": true,
+      "memoryBestTime": 0,
+      "whackHighScore": 60,
+      "quizHighScore": 0
+    },
+    {
+      "id": 2,
+      "username": "kriishs",
+      "password": "$2a$10$WhBGrF/RUDBuATB1ZWA1wOdAQheviI9ZlBMK.gmbziXy6opgnKWDC",
+      "votesUsed": 0,
+      "voteLimit": 1,
+      "votedMemes": [],
+      "snakeHighScore": 10,
+      "tictactoeWins": 0,
+      "createdAt": "2025-12-14T16:46:35.537Z",
+      "admin": false
+    },
+    {
+      "id": 3,
+      "username": "admin",
+      "password": "$2a$10$mW0jnxyd1uoad90.wJj1P.hAqq4cpojaeXO9UnD6ZZOEpHYcQE/Fu",
+      "votesUsed": 0,
+      "voteLimit": 1,
+      "votedMemes": [],
+      "snakeHighScore": 35,
+      "tictactoeWins": 1,
+      "createdAt": "2025-12-14T17:14:12.808Z",
+      "admin": true
+    },
+    {
+      "id": 4,
+      "username": "Hemesh",
+      "password": "$2a$10$Q2kkybVyMgawn/e5huntruf0zELdJAfGcxEPkU8pjrXjlvOFSmmXG",
+      "votesUsed": 1,
+      "voteLimit": 1,
+      "votedMemes": [
+        7
+      ],
+      "snakeHighScore": 0,
+      "tictactoeWins": 0,
+      "createdAt": "2025-12-14T19:45:35.493Z",
+      "admin": false
+    }
+  ],
+  "nextId": 5
+}

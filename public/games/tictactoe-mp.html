@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiplayer Tic-Tac-Toe - CatVote</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/js/theme.js"></script>
+    <script src="/js/confetti.js"></script>
+    <script src="/js/animations.js"></script>
+    <script src="/js/audio.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <link rel="stylesheet" href="/css/games-premium.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #f472b6;
+            --accent: #fbbf24;
+            --bg-dark: #0f0f1a;
+            --bg-card: rgba(20, 20, 35, 0.9);
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --gradient-1: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            --success: #22c55e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: 'Fredoka', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(236, 72, 153, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .title {
+            font-size: 2rem;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .title-emoji {
+            -webkit-text-fill-color: initial;
+        }
+
+        .refresh-btn {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: var(--primary-light);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: scale(1.05);
+        }
+
+        .subtitle { color: var(--text-secondary); font-size: 1rem; }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 1rem;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Room Creation */
+        .create-room-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .room-type-btn {
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 2px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .room-type-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .room-type-btn .icon { font-size: 2rem; margin-bottom: 0.5rem; display: block; }
+        .room-type-btn .label { font-size: 1.1rem; font-weight: 600; display: block; margin-bottom: 0.25rem; }
+        .room-type-btn .desc { font-size: 0.8rem; color: var(--text-secondary); }
+
+        /* Room List */
+        .room-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .room-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .room-item:hover { background: rgba(255,255,255,0.1); }
+
+        .room-info { flex: 1; }
+        .room-name { font-weight: 600; margin-bottom: 0.25rem; }
+        .room-host { font-size: 0.85rem; color: var(--text-secondary); }
+        .room-badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+        .room-badge.public { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .room-badge.private { background: rgba(251, 191, 36, 0.2); color: var(--accent); }
+
+        .join-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .join-btn:hover { background: var(--primary-light); transform: scale(1.05); }
+
+        .no-rooms {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-title { font-size: 1.3rem; margin-bottom: 1rem; text-align: center; }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus { outline: none; border-color: var(--primary); }
+
+        .btn-row { display: flex; gap: 0.5rem; margin-top: 1.5rem; }
+        .btn { flex: 1; padding: 0.75rem; border: none; border-radius: 10px; font-family: inherit; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--gradient-1); color: white; }
+        .btn-secondary { background: rgba(255,255,255,0.1); color: white; }
+        .btn:hover { transform: translateY(-2px); }
+
+        .hidden { display: none !important; }
+
+        /* Game UI */
+        .game-container {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .game-panel { min-width: 250px; }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            margin-bottom: 0.75rem;
+        }
+
+        .player-symbol {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .player-symbol.x { background: linear-gradient(135deg, #ef4444, #f97316); }
+        .player-symbol.o { background: linear-gradient(135deg, #3b82f6, #06b6d4); }
+
+        .turn-indicator {
+            background: var(--gradient-1);
+            padding: 0.75rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .board-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 1rem;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 300px;
+            height: 300px;
+        }
+
+        .cell {
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+            aspect-ratio: 1;
+            min-height: 0;
+            min-width: 0;
+        }
+
+        .cell:hover:not(.taken) { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+        .cell.taken { cursor: not-allowed; }
+        .cell.x { color: #ef4444; }
+        .cell.o { color: #3b82f6; }
+        .cell.winning {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px rgba(251, 191, 36, 0.5), 0 0 40px rgba(251, 191, 36, 0.3);
+            animation: winGlow 1s ease-in-out infinite alternate;
+        }
+        @keyframes winGlow {
+            from { box-shadow: 0 0 20px rgba(251, 191, 36, 0.5); }
+            to { box-shadow: 0 0 40px rgba(251, 191, 36, 0.8), 0 0 60px rgba(251, 191, 36, 0.4); }
+        }
+
+        /* Cell hover preview */
+        .cell:hover:not(.taken)::after {
+            content: '•';
+            opacity: 0.4;
+            font-size: 2rem;
+        }
+
+        /* Placed piece glow */
+        .cell.x {
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+        .cell.o {
+            text-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+
+        .chat-panel {
+            min-width: 250px;
+            display: flex;
+            flex-direction: column;
+            max-height: 400px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 0.75rem;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.2);
+            border-radius: 12px;
+            min-height: 150px;
+        }
+
+        .chat-msg { margin-bottom: 0.5rem; font-size: 0.85rem; }
+        .chat-msg .from { color: var(--accent); font-weight: 600; }
+
+        .chat-input-container { display: flex; gap: 0.5rem; }
+        .chat-input {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            color: var(--text-primary);
+            font-family: inherit;
+        }
+        .chat-send {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 20px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+        }
+
+        .result-screen { text-align: center; padding: 2rem; }
+        .result-title { font-size: 2rem; margin-bottom: 1rem; }
+        .result-title.win { color: #22c55e; }
+        .result-title.lose { color: #ef4444; }
+        .result-title.draw { color: var(--accent); }
+
+        .back-link {
+            margin-top: 2rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .back-link:hover { color: var(--primary-light); }
+
+        .waiting-room {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .room-code {
+            font-size: 2rem;
+            font-weight: bold;
+            background: rgba(255,255,255,0.1);
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            letter-spacing: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .create-room-section { grid-template-columns: 1fr; }
+            .board { width: 280px; height: 280px; }
+            .cell { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="animated-bg"></div>
+
+    <div class="header">
+        <h1 class="title"><span class="title-emoji">⚔️</span> Multiplayer Tic-Tac-Toe</h1>
+        <p class="subtitle">Create or join a room to play!</p>
+    </div>
+
+    <div class="container">
+        <!-- Lobby Screen -->
+        <div id="lobbyScreen">
+            <!-- Create Room -->
+            <div class="panel">
+                <h2 class="panel-title">🎮 Create a Room</h2>
+                <div class="create-room-section">
+                    <button class="room-type-btn" onclick="showCreateModal('public')">
+                        <span class="icon">🌐</span>
+                        <span class="label">Public Room</span>
+                        <span class="desc">Anyone can join</span>
+                    </button>
+                    <button class="room-type-btn" onclick="showCreateModal('private')">
+                        <span class="icon">🔒</span>
+                        <span class="label">Private Room</span>
+                        <span class="desc">Password protected</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Room List -->
+            <div class="panel">
+                <h2 class="panel-title">📋 Available Rooms <button class="refresh-btn" onclick="refreshRooms()" style="margin-left: auto;">🔄 Refresh</button></h2>
+                <div class="room-list" id="roomList">
+                    <div class="no-rooms">Loading rooms...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiting Room -->
+        <div class="panel waiting-room hidden" id="waitingRoom">
+            <h2>⏳ Waiting for Opponent...</h2>
+            <div class="room-code" id="roomCodeDisplay">XXXX</div>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">Share this code with a friend!</p>
+            <button class="btn btn-secondary" onclick="leaveRoom()">Cancel</button>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="game-container hidden" id="gameScreen">
+            <div class="panel game-panel">
+                <div class="player-info">
+                    <div class="player-symbol x">X</div>
+                    <div id="playerXName">Player X</div>
+                </div>
+                <div class="player-info">
+                    <div class="player-symbol o">O</div>
+                    <div id="playerOName">Player O</div>
+                </div>
+                <div class="turn-indicator" id="turnIndicator">Your turn!</div>
+            </div>
+
+            <div class="panel board-container">
+                <div class="board" id="board">
+                    <div class="cell" data-index="0"></div>
+                    <div class="cell" data-index="1"></div>
+                    <div class="cell" data-index="2"></div>
+                    <div class="cell" data-index="3"></div>
+                    <div class="cell" data-index="4"></div>
+                    <div class="cell" data-index="5"></div>
+                    <div class="cell" data-index="6"></div>
+                    <div class="cell" data-index="7"></div>
+                    <div class="cell" data-index="8"></div>
+                </div>
+            </div>
+
+            <div class="panel chat-panel">
+                <h3 style="margin-bottom: 0.75rem;">💬 Chat</h3>
+                <div class="chat-messages" id="chatMessages"></div>
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type..." maxlength="100">
+                    <button class="chat-send" onclick="sendChat()">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div class="panel result-screen hidden" id="resultScreen">
+            <h2 class="result-title" id="resultTitle">Game Over!</h2>
+            <p id="resultMessage" style="color: var(--text-secondary); margin-bottom: 1.5rem;"></p>
+            <div style="display: flex; gap: 1rem; justify-content: center;">
+                <button class="btn btn-primary" onclick="requestRematch()">🔄 Rematch</button>
+                <button class="btn btn-secondary" onclick="backToLobby()">Back to Lobby</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Room Modal -->
+    <div class="modal-overlay hidden" id="createModal">
+        <div class="modal">
+            <h3 class="modal-title" id="createModalTitle">Create Room</h3>
+            <div class="form-group">
+                <label>Room Name</label>
+                <input type="text" id="roomNameInput" placeholder="My Awesome Room" maxlength="30">
+            </div>
+            <div class="form-group hidden" id="passwordGroup">
+                <label>Password</label>
+                <input type="password" id="roomPasswordInput" placeholder="Enter password" maxlength="20">
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="hideCreateModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createRoom()">Create</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Join Password Modal -->
+    <div class="modal-overlay hidden" id="joinModal">
+        <div class="modal">
+            <h3 class="modal-title">🔒 Enter Password</h3>
+            <div class="form-group">
+                <label>Room: <span id="joinRoomName"></span></label>
+                <input type="password" id="joinPasswordInput" placeholder="Enter password">
+            </div>
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="hideJoinModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="joinWithPassword()">Join</button>
+            </div>
+        </div>
+    </div>
+
+    <a href="/games" class="back-link">← Back to Games</a>
+
+    <script>
+        const socket = io();
+        
+        let mySymbol = null;
+        let opponentName = null;
+        let myTurn = false;
+        let gameActive = false;
+        let currentRoomId = null;
+        let createRoomType = 'public';
+        let pendingJoinRoom = null;
+
+        // DOM elements
+        const lobbyScreen = document.getElementById('lobbyScreen');
+        const waitingRoom = document.getElementById('waitingRoom');
+        const gameScreen = document.getElementById('gameScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const roomList = document.getElementById('roomList');
+        const cells = document.querySelectorAll('.cell');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatInput = document.getElementById('chatInput');
+
+        function showScreen(screen) {
+            lobbyScreen.classList.add('hidden');
+            waitingRoom.classList.add('hidden');
+            gameScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        // Show create room modal
+        function showCreateModal(type) {
+            createRoomType = type;
+            document.getElementById('createModal').classList.remove('hidden');
+            document.getElementById('createModalTitle').textContent = type === 'public' ? '🌐 Create Public Room' : '🔒 Create Private Room';
+            document.getElementById('passwordGroup').classList.toggle('hidden', type === 'public');
+            document.getElementById('roomNameInput').value = '';
+            document.getElementById('roomPasswordInput').value = '';
+        }
+
+        function hideCreateModal() {
+            document.getElementById('createModal').classList.add('hidden');
+        }
+
+        function createRoom() {
+            const name = document.getElementById('roomNameInput').value.trim() || 'Game Room';
+            const password = createRoomType === 'private' ? document.getElementById('roomPasswordInput').value : '';
+            
+            if (createRoomType === 'private' && !password) {
+                alert('Please enter a password for private room');
+                return;
+            }
+
+            socket.emit('createRoom', { name, password, isPrivate: createRoomType === 'private' });
+            hideCreateModal();
+        }
+
+        function refreshRooms() {
+            socket.emit('getRooms');
+        }
+
+        function joinRoom(roomId, isPrivate) {
+            if (isPrivate) {
+                pendingJoinRoom = roomId;
+                document.getElementById('joinModal').classList.remove('hidden');
+                document.getElementById('joinPasswordInput').value = '';
+            } else {
+                socket.emit('joinRoom', { roomId });
+            }
+        }
+
+        function hideJoinModal() {
+            document.getElementById('joinModal').classList.add('hidden');
+            pendingJoinRoom = null;
+        }
+
+        function joinWithPassword() {
+            const password = document.getElementById('joinPasswordInput').value;
+            socket.emit('joinRoom', { roomId: pendingJoinRoom, password });
+            hideJoinModal();
+        }
+
+        function leaveRoom() {
+            socket.emit('leaveRoom');
+            showScreen(lobbyScreen);
+            refreshRooms();
+        }
+
+        function backToLobby() {
+            socket.emit('leaveRoom');
+            showScreen(lobbyScreen);
+            resetBoard();
+            refreshRooms();
+        }
+
+        function resetBoard() {
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.className = 'cell';
+            });
+            chatMessages.innerHTML = '';
+        }
+
+        function requestRematch() {
+            socket.emit('requestRematch');
+            document.getElementById('resultMessage').textContent = 'Waiting for opponent...';
+        }
+
+        function sendChat() {
+            const message = chatInput.value.trim();
+            if (message) {
+                socket.emit('chat', { message });
+                chatInput.value = '';
+            }
+        }
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChat();
+        });
+
+        // Cell click handler
+        cells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                if (!gameActive || !myTurn) return;
+                const index = parseInt(cell.dataset.index);
+                if (cell.textContent) return;
+                socket.emit('makeMove', { cellIndex: index });
+            });
+        });
+
+        // Socket events
+        socket.on('roomsList', (rooms) => {
+            if (rooms.length === 0) {
+                roomList.innerHTML = '<div class="no-rooms">No rooms available. Create one!</div>';
+            } else {
+                roomList.innerHTML = rooms.map(room => `
+                    <div class="room-item">
+                        <div class="room-info">
+                            <div class="room-name">${room.name}</div>
+                            <div class="room-host">Host: ${room.host}</div>
+                        </div>
+                        <span class="room-badge ${room.isPrivate ? 'private' : 'public'}">${room.isPrivate ? '🔒 Private' : '🌐 Public'}</span>
+                        <button class="join-btn" onclick="joinRoom('${room.id}', ${room.isPrivate})">Join</button>
+                    </div>
+                `).join('');
+            }
+        });
+
+        socket.on('roomCreated', ({ roomId, roomCode }) => {
+            currentRoomId = roomId;
+            document.getElementById('roomCodeDisplay').textContent = roomCode;
+            showScreen(waitingRoom);
+        });
+
+        socket.on('gameStart', (data) => {
+            mySymbol = data.symbol;
+            opponentName = data.opponentName;
+            myTurn = data.yourTurn;
+            gameActive = true;
+
+            if (mySymbol === 'X') {
+                document.getElementById('playerXName').textContent = 'You (X)';
+                document.getElementById('playerOName').textContent = `${opponentName} (O)`;
+            } else {
+                document.getElementById('playerXName').textContent = `${opponentName} (X)`;
+                document.getElementById('playerOName').textContent = 'You (O)';
+            }
+
+            updateTurnIndicator();
+            resetBoard();
+            showScreen(gameScreen);
+            addSystemMessage(`Game started! You are ${mySymbol}`);
+        });
+
+        socket.on('gameUpdate', (data) => {
+            data.board.forEach((symbol, index) => {
+                const cell = cells[index];
+                if (symbol) {
+                    cell.textContent = symbol;
+                    cell.classList.add('taken', symbol.toLowerCase());
+                }
+            });
+
+            if (data.winPattern) {
+                data.winPattern.forEach(idx => cells[idx].classList.add('winning'));
+            }
+
+            myTurn = data.currentTurn === mySymbol;
+            updateTurnIndicator();
+
+            if (data.gameOver) {
+                gameActive = false;
+                setTimeout(() => showResult(data.winner), 1000);
+            }
+        });
+
+        socket.on('chatMessage', ({ from, message }) => {
+            addChatMessage(from, message);
+        });
+
+        socket.on('rematchRequested', ({ from }) => {
+            addSystemMessage(`${from} wants a rematch!`);
+            if (confirm(`${from} wants a rematch! Accept?`)) {
+                socket.emit('acceptRematch');
+            }
+        });
+
+        socket.on('rematchStarted', (data) => {
+            resetBoard();
+            gameActive = true;
+            myTurn = data.currentTurn === mySymbol;
+            updateTurnIndicator();
+            showScreen(gameScreen);
+            addSystemMessage('Rematch started!');
+        });
+
+        socket.on('opponentDisconnected', ({ message }) => {
+            gameActive = false;
+            addSystemMessage(message);
+            alert(message);
+            backToLobby();
+        });
+
+        socket.on('error', ({ message }) => {
+            alert(message);
+        });
+
+        socket.on('joinError', ({ message }) => {
+            alert(message);
+        });
+
+        function updateTurnIndicator() {
+            const indicator = document.getElementById('turnIndicator');
+            if (myTurn) {
+                indicator.textContent = "🎯 Your turn!";
+                indicator.style.background = 'var(--gradient-1)';
+            } else {
+                indicator.textContent = `⏳ ${opponentName}'s turn`;
+                indicator.style.background = 'rgba(255,255,255,0.1)';
+            }
+        }
+
+        function showResult(winner) {
+            const resultTitle = document.getElementById('resultTitle');
+            const resultMessage = document.getElementById('resultMessage');
+
+            if (winner === mySymbol) {
+                resultTitle.textContent = '🎉 You Win!';
+                resultTitle.className = 'result-title win';
+                resultMessage.textContent = 'Congratulations!';
+                if (window.CatConfetti) {
+                    if (document.body.classList.contains('theme-christmas')) {
+                        CatConfetti.christmas();
+                    } else {
+                        CatConfetti.victory();
+                    }
+                }
+                // 🔊 Play win sound
+                if (window.GameAudio) GameAudio.playWin();
+            } else if (winner) {
+                resultTitle.textContent = '😿 You Lose';
+                resultTitle.className = 'result-title lose';
+                resultMessage.textContent = `${opponentName} wins.`;
+                if (window.CatConfetti) CatConfetti.gentle();
+                // 🔊 Play lose sound
+                if (window.GameAudio) GameAudio.playLose();
+            } else {
+                resultTitle.textContent = "🤝 Draw!";
+                resultTitle.className = 'result-title draw';
+                resultMessage.textContent = 'Good game!';
+                if (window.CatConfetti) CatConfetti.catParty();
+            }
+            showScreen(resultScreen);
+        }
+
+        function addChatMessage(from, message) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg';
+            div.innerHTML = `<span class="from">${from}:</span> ${message}`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addSystemMessage(message) {
+            const div = document.createElement('div');
+            div.className = 'chat-msg';
+            div.innerHTML = `<span style="color: var(--text-secondary); font-style: italic;">${message}</span>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Initial load
+        socket.on('connect', () => {
+            refreshRooms();
+        });
+    </script>
+</body>
+</html>
