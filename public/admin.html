@@ -891,6 +891,303 @@
             font-size: 0.8rem;
             color: var(--text-secondary);
         }
+
+        /* ========== COMPREHENSIVE MOBILE STYLES ========== */
+        @media (max-width: 768px) {
+            /* Header */
+            header {
+                padding: 1rem;
+                flex-wrap: wrap;
+                gap: 0.75rem;
+            }
+            
+            .back-btn {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.85rem;
+            }
+            
+            .logo {
+                font-size: 1.2rem;
+            }
+            
+            .admin-badge {
+                font-size: 0.7rem;
+                padding: 0.2rem 0.5rem;
+            }
+            
+            /* Login Section */
+            .login-section {
+                padding: 1rem;
+            }
+            
+            .login-card {
+                padding: 1.5rem;
+            }
+            
+            .login-card h2 {
+                font-size: 1.5rem;
+            }
+            
+            /* Admin Dashboard */
+            .admin-dashboard {
+                padding: 0;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            /* Section Headers */
+            .section-header h2 {
+                font-size: 1.4rem;
+            }
+            
+            .section-header p {
+                font-size: 0.85rem;
+            }
+            
+            /* Stats Grid */
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-icon {
+                font-size: 1.5rem;
+            }
+            
+            .stat-value {
+                font-size: 1.4rem;
+            }
+            
+            .stat-label {
+                font-size: 0.75rem;
+            }
+            
+            /* Dashboard Grid - Single Column */
+            .dashboard-grid {
+                grid-template-columns: 1fr !important;
+                gap: 1rem;
+            }
+            
+            /* Card Headers */
+            .card-header {
+                padding: 1rem;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .card-title {
+                font-size: 1.1rem;
+            }
+            
+            .card-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .card-body {
+                padding: 1rem;
+            }
+            
+            /* Search Input */
+            .search-input {
+                width: 100% !important;
+            }
+            
+            /* Meme Table - Mobile Friendly */
+            .meme-table {
+                font-size: 0.85rem;
+            }
+            
+            .meme-table th, .meme-table td {
+                padding: 0.5rem;
+            }
+            
+            .meme-thumbnail {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .meme-title {
+                font-size: 0.85rem;
+            }
+            
+            .meme-actions {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+            
+            .meme-actions .btn {
+                padding: 0.3rem 0.5rem !important;
+                font-size: 0.7rem !important;
+            }
+            
+            /* User Items */
+            .user-item {
+                flex-wrap: wrap;
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+            
+            .user-avatar {
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+            
+            .user-info {
+                flex: 1;
+                min-width: 0;
+            }
+            
+            .user-name {
+                font-size: 0.9rem;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.25rem;
+            }
+            
+            .user-stats {
+                font-size: 0.75rem;
+                line-height: 1.4;
+            }
+            
+            .user-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+            
+            /* Config Items */
+            .config-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .config-value {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+            
+            .config-value input {
+                flex: 1;
+                min-width: 60px;
+            }
+            
+            /* Modals */
+            .modal {
+                padding: 1.25rem;
+                margin: 1rem;
+                max-width: calc(100vw - 2rem);
+                max-height: calc(100vh - 2rem);
+                overflow-y: auto;
+            }
+            
+            .modal-title {
+                font-size: 1.25rem;
+            }
+            
+            .modal-close {
+                width: 30px;
+                height: 30px;
+            }
+            
+            /* Forms in Modal */
+            .modal .form-group input,
+            .modal .form-group select {
+                padding: 0.75rem;
+            }
+            
+            /* Button Styling */
+            .btn {
+                padding: 0.7rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            /* Bulk Actions */
+            .bulk-actions-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            /* Toast */
+            .toast {
+                left: 1rem;
+                right: 1rem;
+                bottom: 1rem;
+                width: auto;
+            }
+            
+            /* Quick Stats */
+            .quick-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 0.75rem;
+            }
+            
+            .quick-stat {
+                padding: 1rem;
+            }
+            
+            .quick-stat-icon {
+                font-size: 1.5rem;
+            }
+            
+            .quick-stat-value {
+                font-size: 1.4rem;
+            }
+            
+            /* Pending Memes */
+            .pending-item {
+                flex-wrap: wrap !important;
+            }
+            
+            /* Forms Grid */
+            [style*="grid-template-columns: 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+            
+            [style*="grid-template-columns: repeat(3"] {
+                grid-template-columns: 1fr 1fr !important;
+            }
+            
+            /* Quiz Form */
+            #quizFormSection {
+                padding: 1rem !important;
+            }
+            
+            /* Announcements */
+            [style*="grid-template-columns: 1fr 1fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+        
+        /* Extra Small Screens */
+        @media (max-width: 400px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                justify-content: center;
+            }
+            
+            .back-btn {
+                display: none;
+            }
+            
+            .user-stats {
+                display: none;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1386,6 +1683,13 @@
                                     <span class="config-label">Reset All Votes</span>
                                     <button class="btn btn-danger" id="resetAllVotesBtn">⚠️ Reset All</button>
                                 </div>
+                                <div class="config-item" style="display: block; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1rem;">
+                                    <span class="config-label" style="display: block; margin-bottom: 0.75rem;">🛡️ Authorized Admin Users</span>
+                                    <div id="authorizedAdminsList" style="max-height: 150px; overflow-y: auto;">
+                                        <div style="text-align: center; color: var(--text-secondary);">Loading...</div>
+                                    </div>
+                                    <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0.5rem;">These users can enter the admin panel without a password.</p>
+                                </div>
                             </div>
                         </div>
                         
@@ -1476,6 +1780,10 @@
                 <div class="form-group" style="margin-bottom: 0.5rem;">
                     <label style="font-size: 0.8rem;">New Password (leave empty to keep)</label>
                     <input type="password" id="editPassword" placeholder="New password" style="padding: 0.5rem;">
+                </div>
+                <div class="form-group" style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="checkbox" id="editIsAdmin" style="width: 18px; height: 18px; cursor: pointer;">
+                    <label for="editIsAdmin" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--primary);">Authorized Admin Access (Skip Password)</label>
                 </div>
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.5rem;">
                     <div class="form-group" style="margin: 0;">
@@ -1608,6 +1916,7 @@
         // Data storage
         let allMemes = [];
         let allUsers = [];
+        let adminUserIds = [];
         let selectedMemes = new Set();
         let selectedUsers = new Set();
 
@@ -1698,6 +2007,7 @@
             await loadStats();
             await loadMemes();
             await loadUsers();
+            await loadAdminUsers();
             await loadConfig();
             await loadPendingMemes();
         }
@@ -1899,20 +2209,25 @@
 
         function renderUsers(users) {
             userCount.textContent = `${users.length} users`;
-            usersList.innerHTML = users.map(user => `
+            usersList.innerHTML = users.map(user => {
+                const isAdmin = adminUserIds.includes(user.id);
+                return `
                 <div class="user-item">
                     <input type="checkbox" class="custom-checkbox user-checkbox" 
                            data-id="${user.id}" onchange="toggleUserSelection(${user.id})">
                     <div class="user-avatar">👤</div>
                     <div class="user-info">
-                        <div class="user-name">${user.username}</div>
+                        <div class="user-name">
+                            ${user.username}
+                            ${isAdmin ? '<span class="badge badge-primary" style="font-size: 0.6rem; padding: 0.1rem 0.4rem; vertical-align: middle;">ADMIN</span>' : ''}
+                        </div>
                         <div class="user-stats">Votes: ${user.votesUsed}/${user.voteLimit} | 🐍 ${user.snakeHighScore || 0} | 🧠 ${user.memoryBestTime || 0}s | 🔨 ${user.whackHighScore || 0} | ❓ ${user.quizHighScore || 0}/10</div>
                     </div>
                     <div class="user-actions">
                         <button class="btn btn-primary" onclick="openUserModal(${user.id})">Edit</button>
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
             updateUserCheckboxes();
         }
 
@@ -2033,6 +2348,10 @@
             document.getElementById('editMemoryTime').value = user.memoryBestTime || 0;
             document.getElementById('editWhackScore').value = user.whackHighScore || 0;
             document.getElementById('editQuizScore').value = user.quizHighScore || 0;
+            
+            const isAdmin = adminUserIds.includes(user.id);
+            document.getElementById('editIsAdmin').checked = isAdmin;
+            
             userModal.classList.add('active');
         }
 
@@ -2046,6 +2365,8 @@
             const memoryBestTime = parseInt(document.getElementById('editMemoryTime').value) || 0;
             const whackHighScore = parseInt(document.getElementById('editWhackScore').value) || 0;
             const quizHighScore = parseInt(document.getElementById('editQuizScore').value) || 0;
+            const isAdmin = document.getElementById('editIsAdmin').checked;
+            const wasAdmin = adminUserIds.includes(parseInt(userId));
 
             try {
                 // Update vote limit
@@ -2068,6 +2389,20 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ password })
                     });
+                }
+
+                // Update Admin Privileges
+                if (isAdmin !== wasAdmin) {
+                    if (isAdmin) {
+                        await fetch('/api/admin/admin-users', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ userId: parseInt(userId) })
+                        });
+                    } else {
+                        await fetch(`/api/admin/admin-users/${userId}`, { method: 'DELETE' });
+                    }
+                    await loadAdminUsers();
                 }
 
                 showToast('User updated successfully!', 'success');
@@ -2599,7 +2934,46 @@
             await loadAnnouncements();
             await loadMaintenance();
             await loadQuizQuestions();
+            await loadAdminUsers();
         };
+
+        async function loadAdminUsers() {
+            try {
+                const res = await fetch('/api/admin/admin-users');
+                const data = await res.json();
+                const admins = data.adminUsers || [];
+                adminUserIds = admins.map(u => u.id);
+                
+                // Update authorized admins list in settings
+                const container = document.getElementById('authorizedAdminsList');
+                if (container) {
+                    if (admins.length === 0) {
+                        container.innerHTML = '<div style="color: var(--text-secondary); font-size: 0.8rem;">No authorized admin users</div>';
+                    } else {
+                        container.innerHTML = admins.map(u => `
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.4rem; background: rgba(99, 102, 241, 0.1); border-radius: 6px; margin-bottom: 0.4rem;">
+                                <span style="font-size: 0.85rem;">👤 ${u.username}</span>
+                                <button onclick="removeAdminPrivileges(${u.id})" style="background: none; border: none; cursor: pointer; color: var(--danger); font-size: 0.8rem;">Remove</button>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (e) {
+                console.error('Failed to load admin users:', e);
+            }
+        }
+
+        async function removeAdminPrivileges(userId) {
+            if (!confirm('Remove admin privileges for this user?')) return;
+            try {
+                await fetch(`/api/admin/admin-users/${userId}`, { method: 'DELETE' });
+                showToast('Admin privileges removed', 'success');
+                await loadAdminUsers();
+                await loadUsers();
+            } catch (e) {
+                showToast('Failed to remove admin privileges', 'error');
+            }
+        }
 
         // ==================== QUIZ MANAGEMENT ====================
         let allQuizQuestions = [];

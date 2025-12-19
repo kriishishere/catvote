@@ -42,7 +42,7 @@
     {
       "id": 4,
       "username": "Hemesh",
-      "password": "$2a$10$Q2kkybVyMgawn/e5huntruf0zELdJAfGcxEPkU8pjrXjlvOFSmmXG",
+      "password": "$2a$10$qsCpULkEHc3DYGG5W2y/mO3jryrBkaveD9aYQr78oxjr3Ok429ZWa",
       "votesUsed": 1,
       "voteLimit": 1,
       "votedMemes": [
@@ -51,7 +51,10 @@
       "snakeHighScore": 0,
       "tictactoeWins": 0,
       "createdAt": "2025-12-14T19:45:35.493Z",
-      "admin": false
+      "admin": false,
+      "memoryBestTime": 0,
+      "whackHighScore": 0,
+      "quizHighScore": 0
     }
   ],
   "nextId": 5

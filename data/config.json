@@ -4,6 +4,7 @@
   "uploadsEnabled": true,
   "maintenanceMode": false,
   "maintenanceMessage": "New update's. Be back soon! 🐱",
+  "adminUserIds": [],
   "announcements": [],
   "announcementNextId": 2
 }

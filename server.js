@@ -25,7 +25,7 @@ const { Server } = require('socket.io');
 const server = http.createServer(app);
 const io = new Server(server);
 
-const PORT = process.env.PORT || 80; // Port 80 = no port needed in URL
+const PORT = process.env.PORT || 80; // Port 80 = http://localhost/
 
 // Session middleware
 const sessionMiddleware = session({
@@ -317,23 +317,24 @@ app.get("/api/auth/me", (req, res) => {
   });
 });
 
-// Check if logged-in user has admin privileges (admin: true in users.json)
+// Check if logged-in user has admin privileges (check config.json)
 app.get("/api/admin/status", (req, res) => {
+  if (req.session.isAdmin) {
+    return res.json({ isAdmin: true, username: req.session.username || 'Admin' });
+  }
+
   if (!req.session.userId) {
     return res.json({ isAdmin: false });
   }
 
-  const usersData = readJSON(USERS_FILE);
-  const user = usersData?.users.find((u) => u.id === req.session.userId);
-
-  if (!user) {
-    return res.json({ isAdmin: false });
-  }
-
-  // Check if user has admin flag
-  if (user.admin === true) {
-    log.admin(`Admin auto-login: ${user.username}`);
-    return res.json({ isAdmin: true, username: user.username });
+  const config = readJSON(CONFIG_FILE);
+  if (config && config.adminUserIds && config.adminUserIds.includes(req.session.userId)) {
+    const usersData = readJSON(USERS_FILE);
+    const user = usersData?.users.find((u) => u.id === req.session.userId);
+    if (user) {
+      log.admin(`Admin auto-login: ${user.username}`);
+      return res.json({ isAdmin: true, username: user.username });
+    }
   }
 
   res.json({ isAdmin: false });
@@ -598,24 +599,77 @@ app.put("/api/admin/password", (req, res) => {
 });
 
 
-// Admin middleware - allows access via admin password OR user admin:true flag
+// Admin middleware - allows access via admin password OR user ID in config.adminUserIds
 const adminAuth = (req, res, next) => {
   // Check if logged in via admin password
   if (req.session.isAdmin) {
     return next();
   }
   
-  // Check if logged-in user has admin:true in their profile
+  // Check if logged-in user ID is in adminUserIds in config.json
   if (req.session.userId) {
-    const usersData = readJSON(USERS_FILE);
-    const user = usersData?.users.find((u) => u.id === req.session.userId);
-    if (user && user.admin === true) {
+    const config = readJSON(CONFIG_FILE);
+    if (config && config.adminUserIds && config.adminUserIds.includes(req.session.userId)) {
       return next();
     }
   }
   
   return res.status(403).json({ error: "Admin access required" });
 };
+
+// Admin: Get all admin users
+app.get("/api/admin/admin-users", adminAuth, (req, res) => {
+  const config = readJSON(CONFIG_FILE);
+  const usersData = readJSON(USERS_FILE);
+  
+  if (!config || !usersData) {
+    return res.status(500).json({ error: "Server error" });
+  }
+  
+  const adminIds = config.adminUserIds || [];
+  const adminUsers = usersData.users
+    .filter(u => adminIds.includes(u.id))
+    .map(u => ({ id: u.id, username: u.username }));
+    
+  res.json({ adminUsers });
+});
+
+// Admin: Add user as admin
+app.post("/api/admin/admin-users", adminAuth, (req, res) => {
+  const { userId } = req.body;
+  if (!userId) return res.status(400).json({ error: "User ID required" });
+  
+  const config = readJSON(CONFIG_FILE);
+  if (!config) return res.status(500).json({ error: "Server error" });
+  
+  if (!config.adminUserIds) config.adminUserIds = [];
+  
+  if (!config.adminUserIds.includes(userId)) {
+    config.adminUserIds.push(userId);
+    writeJSON(CONFIG_FILE, config);
+    
+    const usersData = readJSON(USERS_FILE);
+    const user = usersData?.users.find(u => u.id === userId);
+    log.admin(`User ${user?.username || userId} added to admin list`);
+  }
+  
+  res.json({ success: true });
+});
+
+// Admin: Remove user from admin list
+app.delete("/api/admin/admin-users/:userId", adminAuth, (req, res) => {
+  const userId = parseInt(req.params.userId);
+  const config = readJSON(CONFIG_FILE);
+  if (!config) return res.status(500).json({ error: "Server error" });
+  
+  if (config.adminUserIds) {
+    config.adminUserIds = config.adminUserIds.filter(id => id !== userId);
+    writeJSON(CONFIG_FILE, config);
+    log.admin(`User ID ${userId} removed from admin list`);
+  }
+  
+  res.json({ success: true });
+});
 
 
 // Add new meme
